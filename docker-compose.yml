@@ -1,0 +1,15 @@
+services:
+  db:
+    image: mysql:8.4
+    environment: { MYSQL_ROOT_PASSWORD: root, MYSQL_DATABASE: medaxis }
+    volumes: [dbdata:/var/lib/mysql]
+    healthcheck: { test: ["CMD","mysqladmin","ping","-proot"], interval: 5s, retries: 20 }
+  backend:
+    build: ./backend
+    environment: { DB_URL: "jdbc:mysql://db:3306/medaxis", DB_USER: root, DB_PASS: root, JWT_SECRET: "CHANGE_ME_TO_A_LONG_RANDOM_SECRET_VALUE" }
+    depends_on: { db: { condition: service_healthy } }
+  frontend:
+    build: ./frontend
+    ports: ["80:80"]
+    depends_on: [backend]
+volumes: { dbdata: {} }
